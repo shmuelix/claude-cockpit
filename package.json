@@ -1,0 +1,25 @@
+{
+  "name": "claude-cockpit",
+  "version": "1.0.0",
+  "description": "Kanban board with MCP server + web UI for Snooze app development",
+  "type": "module",
+  "scripts": {
+    "build": "node esbuild.config.js",
+    "import": "node build/import-todo.js",
+    "web": "node build/web-server.js",
+    "mcp": "node build/mcp-server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "esbuild": "^0.27.3",
+    "express": "^4.21.0",
+    "ws": "^8.18.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "@types/ws": "^8.5.0",
+    "typescript": "^5.6.0"
+  }
+}

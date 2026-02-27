@@ -1,0 +1,5 @@
+{
+  "userId": "YOUR_SNOOZE_USER_ID",
+  "apiKey": "YOUR_SNOOZE_API_KEY",
+  "baseUrl": "https://us-central1-snooze-app-dbe65.cloudfunctions.net/tasksApi"
+}

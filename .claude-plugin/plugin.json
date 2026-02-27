@@ -1,0 +1,17 @@
+{
+  "name": "claude-cockpit",
+  "version": "1.0.0",
+  "description": "Kanban task board for Claude Code sessions — auto-manage tasks, priorities, and workflow",
+  "author": {
+    "name": "shmuelahdut"
+  },
+  "license": "MIT",
+  "keywords": [
+    "kanban",
+    "tasks",
+    "workflow",
+    "productivity",
+    "project-management"
+  ],
+  "mcpServers": "./.mcp.json"
+}

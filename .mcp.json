@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "claude-cockpit": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/build/mcp-server.js"]
+    }
+  }
+}

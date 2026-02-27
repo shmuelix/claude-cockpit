@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Cockpit — Task Workflow</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0d1117;
+    color: #c9d1d9;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 600;
+    color: #f0f6fc;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: #8b949e;
+    margin-bottom: 40px;
+  }
+  svg {
+    max-width: 720px;
+    width: 100%;
+    height: auto;
+  }
+  .node rect, .node circle, .node polygon {
+    stroke-width: 2;
+  }
+  .label {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 13px;
+    fill: #f0f6fc;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .label-small {
+    font-size: 11px;
+    fill: #8b949e;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .edge-label {
+    font-size: 11px;
+    font-weight: 600;
+    fill: #58a6ff;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .arrow {
+    stroke: #30363d;
+    stroke-width: 2;
+    fill: none;
+    marker-end: url(#arrowhead);
+  }
+  .arrow-yes {
+    stroke: #3fb950;
+  }
+  .arrow-no {
+    stroke: #f85149;
+  }
+  .arrow-hook {
+    stroke: #d2a8ff;
+    stroke-dasharray: 6 3;
+  }
+  .legend {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 32px;
+    font-size: 12px;
+    color: #8b949e;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .legend-swatch {
+    width: 32px;
+    height: 4px;
+    border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Task Workflow</h1>
+<p class="subtitle">PostToolUse hook auto-continues after task completion</p>
+
+<svg viewBox="0 0 720 920" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#30363d"/>
+    </marker>
+    <marker id="arrowhead-yes" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#3fb950"/>
+    </marker>
+    <marker id="arrowhead-no" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#f85149"/>
+    </marker>
+    <marker id="arrowhead-hook" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#d2a8ff"/>
+    </marker>
+  </defs>
+
+  <!-- ======================== -->
+  <!-- SESSION START (terminal) -->
+  <!-- ======================== -->
+  <g class="node">
+    <rect x="260" y="20" width="200" height="44" rx="22" fill="#161b22" stroke="#30363d"/>
+    <text class="label" x="360" y="42">Session Start</text>
+  </g>
+
+  <!-- Arrow: Session Start -> list_tasks -->
+  <line class="arrow" x1="360" y1="64" x2="360" y2="100"/>
+
+  <!-- ======================== -->
+  <!-- LIST TASKS (action)      -->
+  <!-- ======================== -->
+  <g class="node">
+    <rect x="260" y="100" width="200" height="44" rx="8" fill="#1c2533" stroke="#58a6ff"/>
+    <text class="label" x="360" y="122">Run list_tasks</text>
+  </g>
+
+  <!-- Arrow: list_tasks -> diamond -->
+  <line class="arrow" x1="360" y1="144" x2="360" y2="190"/>
+
+  <!-- ============================== -->
+  <!-- DIAMOND: Todo has tasks?        -->
+  <!-- ============================== -->
+  <g class="node">
+    <polygon points="360,190 460,235 360,280 260,235" fill="#161b22" stroke="#e3b341"/>
+    <text class="label" x="360" y="232">Todo has</text>
+    <text class="label" x="360" y="248">tasks?</text>
+  </g>
+
+  <!-- Arrow YES: diamond -> Pick task -->
+  <line class="arrow arrow-yes" x1="360" y1="280" x2="360" y2="330" marker-end="url(#arrowhead-yes)"/>
+  <text class="edge-label" x="345" y="308" text-anchor="end" fill="#3fb950">YES</text>
+
+  <!-- Arrow NO: diamond -> Bank diamond -->
+  <line class="arrow arrow-no" x1="460" y1="235" x2="570" y2="235" marker-end="url(#arrowhead-no)"/>
+  <text class="edge-label" x="515" y="225" fill="#f85149">NO</text>
+
+  <!-- ============================== -->
+  <!-- PICK TASK (action)              -->
+  <!-- ============================== -->
+  <g class="node">
+    <rect x="240" y="330" width="240" height="44" rx="8" fill="#1c2533" stroke="#58a6ff"/>
+    <text class="label" x="360" y="346">Pick highest priority</text>
+    <text class="label-small" x="360" y="362">move_task → in_progress</text>
+  </g>
+
+  <!-- Arrow: Pick task -> Do work -->
+  <line class="arrow" x1="360" y1="374" x2="360" y2="420"/>
+
+  <!-- ============================== -->
+  <!-- DO WORK (action)                -->
+  <!-- ============================== -->
+  <g class="node">
+    <rect x="260" y="420" width="200" height="44" rx="8" fill="#1f2a1f" stroke="#3fb950"/>
+    <text class="label" x="360" y="442">Do the work</text>
+  </g>
+
+  <!-- Arrow: Do work -> Finish diamond -->
+  <line class="arrow" x1="360" y1="464" x2="360" y2="510"/>
+
+  <!-- ============================== -->
+  <!-- DIAMOND: Needs human verify?    -->
+  <!-- ============================== -->
+  <g class="node">
+    <polygon points="360,510 460,555 360,600 260,555" fill="#161b22" stroke="#e3b341"/>
+    <text class="label" x="360" y="548">Needs human</text>
+    <text class="label" x="360" y="564">verification?</text>
+  </g>
+
+  <!-- Arrow YES: -> testing -->
+  <line class="arrow arrow-yes" x1="260" y1="555" x2="140" y2="555" marker-end="url(#arrowhead-yes)"/>
+  <text class="edge-label" x="200" y="545" fill="#3fb950">YES</text>
+
+  <!-- Arrow NO: -> done -->
+  <line class="arrow arrow-no" x1="460" y1="555" x2="540" y2="555" marker-end="url(#arrowhead-no)"/>
+  <text class="edge-label" x="500" y="545" fill="#f85149">NO</text>
+
+  <!-- ============================== -->
+  <!-- TESTING column box              -->
+  <!-- ============================== -->
+  <g class="node">
+    <rect x="40" y="533" width="100" height="44" rx="8" fill="#2a1f2a" stroke="#d2a8ff"/>
+    <text class="label" x="90" y="555">testing</text>
+  </g>
+
+  <!-- ============================== -->
+  <!-- DONE column box                 -->
+  <!-- ============================== -->
+  <g class="node">
+    <rect x="540" y="533" width="100" height="44" rx="8" fill="#1f2a1f" stroke="#3fb950"/>
+    <text class="label" x="590" y="555">done</text>
+  </g>
+
+  <!-- Arrow: testing -> hook -->
+  <line class="arrow arrow-hook" x1="90" y1="577" x2="90" y2="660" marker-end="url(#arrowhead-hook)"/>
+  <!-- Arrow: done -> hook -->
+  <line class="arrow arrow-hook" x1="590" y1="577" x2="590" y2="660" marker-end="url(#arrowhead-hook)"/>
+
+  <!-- ======================================== -->
+  <!-- HOOK fires (special box)                  -->
+  <!-- ======================================== -->
+  <g class="node">
+    <rect x="40" y="660" width="600" height="52" rx="8" fill="#1f1529" stroke="#d2a8ff" stroke-dasharray="6 3"/>
+    <text class="label" x="340" y="680" fill="#d2a8ff">PostToolUse Hook fires</text>
+    <text class="label-small" x="340" y="698">next-task.sh detects move_task → done/testing</text>
+  </g>
+
+  <!-- Arrow: Hook -> system message -->
+  <line class="arrow arrow-hook" x1="340" y1="712" x2="340" y2="758" marker-end="url(#arrowhead-hook)"/>
+
+  <!-- ======================================== -->
+  <!-- SYSTEM MESSAGE (injected)                 -->
+  <!-- ======================================== -->
+  <g class="node">
+    <rect x="140" y="758" width="400" height="44" rx="8" fill="#1f1529" stroke="#d2a8ff"/>
+    <text class="label" x="340" y="774" fill="#d2a8ff">System message injected</text>
+    <text class="label-small" x="340" y="790">"Run list_tasks and pick next task..."</text>
+  </g>
+
+  <!-- Arrow: system message -> loop back to list_tasks -->
+  <path class="arrow arrow-hook" d="M 140,780 L 60,780 L 60,122 L 260,122" marker-end="url(#arrowhead-hook)"/>
+  <text class="edge-label" x="50" y="450" fill="#d2a8ff" text-anchor="middle" transform="rotate(-90, 50, 450)">AUTO-LOOP</text>
+
+  <!-- ====================================== -->
+  <!-- BANK BRANCH (right side)               -->
+  <!-- ====================================== -->
+
+  <!-- Bank diamond -->
+  <g class="node">
+    <polygon points="610,190 680,235 610,280 540,235" fill="#161b22" stroke="#e3b341"/>
+    <text class="label" x="610" y="232">Bank has</text>
+    <text class="label" x="610" y="248">tasks?</text>
+  </g>
+
+  <!-- Arrow: from todo diamond NO -> bank diamond (already drawn above) -->
+
+  <!-- Arrow YES: bank has tasks -> show options -->
+  <line class="arrow arrow-yes" x1="610" y1="280" x2="610" y2="330" marker-end="url(#arrowhead-yes)"/>
+  <text class="edge-label" x="595" y="308" text-anchor="end" fill="#3fb950">YES</text>
+
+  <!-- Arrow NO: bank empty -> stop -->
+  <line class="arrow arrow-no" x1="680" y1="235" x2="710" y2="235" marker-end="url(#arrowhead-no)"/>
+  <line class="arrow arrow-no" x1="710" y1="235" x2="710" y2="860" marker-end="url(#arrowhead-no)"/>
+
+  <!-- ============================== -->
+  <!-- ASK USER (3 options)            -->
+  <!-- ============================== -->
+  <g class="node">
+    <rect x="490" y="330" width="240" height="56" rx="8" fill="#2a2518" stroke="#e3b341"/>
+    <text class="label" x="610" y="348" fill="#e3b341">AskUserQuestion</text>
+    <text class="label-small" x="610" y="366">Show top 3 bank tasks</text>
+    <text class="label-small" x="610" y="380">as clickable options</text>
+  </g>
+
+  <!-- Arrow: User picks -> move to todo then doing -->
+  <line class="arrow" x1="610" y1="386" x2="610" y2="430"/>
+
+  <!-- ============================== -->
+  <!-- PROMOTE TASK                    -->
+  <!-- ============================== -->
+  <g class="node">
+    <rect x="490" y="430" width="240" height="44" rx="8" fill="#1c2533" stroke="#58a6ff"/>
+    <text class="label" x="610" y="446">Move to todo → in_progress</text>
+    <text class="label-small" x="610" y="462">Start working</text>
+  </g>
+
+  <!-- Arrow: promote -> loops back to "Do the work" -->
+  <path class="arrow" d="M 490,452 L 460,452 L 460,442 L 460,442" marker-end="url(#arrowhead)"/>
+
+  <!-- ============================== -->
+  <!-- ALL DONE (terminal)             -->
+  <!-- ============================== -->
+  <g class="node">
+    <rect x="630" y="840" width="160" height="44" rx="22" fill="#161b22" stroke="#30363d"/>
+    <text class="label" x="710" y="862">All done — stop</text>
+  </g>
+</svg>
+
+<div class="legend">
+  <div class="legend-item">
+    <div class="legend-swatch" style="background:#58a6ff"></div>
+    <span>Action</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background:#3fb950"></div>
+    <span>Yes path</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background:#f85149"></div>
+    <span>No path</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background:#d2a8ff; background-image: repeating-linear-gradient(90deg, #d2a8ff 0 6px, transparent 6px 9px)"></div>
+    <span>Hook (automated)</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-swatch" style="background:#e3b341"></div>
+    <span>Decision / User input</span>
+  </div>
+</div>
+
+</body>
+</html>
