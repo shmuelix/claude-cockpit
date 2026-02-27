@@ -38,7 +38,19 @@ npm run build
 
 ## Setup
 
-### 1. Start the web server
+### 1. Environment variables
+
+Copy the example env file and fill in your keys:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`:
+- `OPENAI_API_KEY` — required for AI auto-categorization of tasks
+- `CALENDAR_FEED_URL` — optional, for Snooze calendar import
+
+### 2. Start the web server
 
 ```bash
 npm run web
@@ -46,7 +58,7 @@ npm run web
 
 This starts the web dashboard at **http://localhost:3333**.
 
-### 2. Configure Claude Code MCP server
+### 3. Configure Claude Code MCP server
 
 Add this to your Claude Code MCP settings (`~/.claude/plugins/claude-cockpit.json` or via `claude mcp add`):
 
@@ -67,7 +79,7 @@ Or manually add to your Claude Code settings:
 }
 ```
 
-### 3. Install the Claude Code plugin (optional but recommended)
+### 4. Install the Claude Code plugin (optional but recommended)
 
 This gives you slash commands and workflow hooks:
 
@@ -83,7 +95,7 @@ This enables:
 - Auto-continue workflow after completing tasks
 - Terminal title updates showing current task
 
-### 4. Snooze app integration (optional)
+### 5. Snooze app integration (optional)
 
 If you use the Snooze app, copy the example config and fill in your credentials:
 

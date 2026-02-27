@@ -4,6 +4,7 @@ uploads/
 tasks.json
 column-orders.json
 snooze-config.json
+.env
 generated-icons/
 *.js.map
 .claude/
